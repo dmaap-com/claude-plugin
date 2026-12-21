@@ -1,0 +1,27 @@
+{
+  "name": "dmaap",
+  "displayName": "Dmaap",
+  "version": "1.0.0",
+  "description": "Deploy and run web apps, APIs, workers, cron jobs and databases on Dmaap (dmaap.com) from Claude Code: deploy a folder, a GitHub repository or a Docker image, read logs, fix and redeploy.",
+  "author": {
+    "name": "Dmaap (Appzur)",
+    "email": "support@appzur.com",
+    "url": "https://dmaap.com"
+  },
+  "homepage": "https://dmaap.com",
+  "repository": "https://github.com/dmaap-com/claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "hosting",
+    "deploy",
+    "deployment",
+    "paas",
+    "postgres",
+    "docker",
+    "cron",
+    "mcp",
+    "dmaap"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://appzur.com/privacy-policy"
+}

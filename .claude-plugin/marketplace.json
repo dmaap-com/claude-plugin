@@ -1,0 +1,19 @@
+{
+  "name": "dmaap",
+  "owner": {
+    "name": "Dmaap (Appzur)",
+    "email": "support@appzur.com"
+  },
+  "metadata": {
+    "description": "Official Claude Code plugins from Dmaap (dmaap.com), app hosting for web apps, APIs, workers, cron jobs and databases."
+  },
+  "plugins": [
+    {
+      "name": "dmaap",
+      "source": "./",
+      "description": "Deploy and run apps on Dmaap: the Dmaap MCP server plus a deploy skill.",
+      "homepage": "https://dmaap.com",
+      "category": "deployment"
+    }
+  ]
+}

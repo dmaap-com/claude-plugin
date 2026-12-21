@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dmaap": {
+      "type": "http",
+      "url": "https://app.dmaap.com/mcp"
+    }
+  }
+}
