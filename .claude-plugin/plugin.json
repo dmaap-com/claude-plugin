@@ -1,7 +1,7 @@
 {
   "name": "dmaap",
   "displayName": "Dmaap",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Deploy and run web apps, APIs, workers, cron jobs and databases on Dmaap (dmaap.com) from Claude Code: deploy a folder, a GitHub repository or a Docker image, read logs, fix and redeploy.",
   "author": {
     "name": "Dmaap (Appzur)",

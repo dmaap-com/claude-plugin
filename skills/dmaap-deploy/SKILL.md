@@ -9,56 +9,43 @@ metadata:
 
 # Deploy on Dmaap
 
-Dmaap (dmaap.com) builds and runs apps from a folder, a GitHub repository or a public Docker image, and serves each web app at `https://<service>-<project>.dmaap.app`. It is not ONAP's DMaaP.
+Dmaap (dmaap.com) builds and runs apps from a folder, a GitHub repository or a public Docker image, and serves each web app at an HTTPS address such as `https://<name>.dmaap.app`. It is not ONAP's DMaaP.
 
-The full documentation, as Markdown, is listed at https://app.dmaap.com/llms.txt. Read the page you need from there when this file does not cover it.
+## The default: deploy from this chat
 
-## Choose the way to deploy
+Deploy without sending the person anywhere else. They should not have to install anything, open a browser or leave this chat. **Read https://app.dmaap.com/docs/deploy-with-ai.md and follow it step by step**: it has the exact commands for sh (macOS, Linux, Git Bash on Windows) and for Windows PowerShell. In short:
 
-1. **Dmaap MCP tools are available** (tools such as `list_projects`, `deploy_git`, `deploy_image`, `get_logs`): use them. The hosted server at `https://app.dmaap.com/mcp` cannot upload a local folder; for a local folder use the CLI, or the local server `dmaap mcp`, whose `deploy_directory` tool can.
-2. **Otherwise use the `dmaap` command line.** Check with `dmaap version`. If it is missing, install it for the user's account, without sudo:
-   - macOS / Linux: `curl -fsSL https://app.dmaap.com/install.sh | sh`
-   - Windows PowerShell: `irm https://app.dmaap.com/install.ps1 | iex`
-3. **Log in** with `dmaap login`. It opens the browser, where the person approves it. Never ask for or handle their password. On a machine without a browser: `dmaap login --no-browser`.
+1. **Signed in already?** A token may be saved in `~/.config/dmaap/config.json` (on Windows `%USERPROFILE%\.config\dmaap\config.json`), or set in `PLATFORM_TOKEN`. Check it with `GET https://app.dmaap.com/v1/me`.
+2. **If not, sign in with a code from the mail.** Ask the person for their e-mail address, and use only an address they typed in this chat. `POST /v1/auth/email-code` mails them a 6-digit code; they paste it here; `POST /v1/auth/email-code/verify` returns a token. Save it in the file above (never in the project, never printed). The first sign-in makes a Free account. There is no password.
+3. **Check the project** (see below), and ask before the values in `.env` are used.
+4. **Upload** the folder as a `.tar.gz` (without `.git` and `node_modules`) with `POST /v1/deploy?name=<name>`, and wait with `GET /v1/deploy/<id>?wait=90` until it is `live` or `failed`.
+5. **If it failed,** read `diagnosis` in the answer, fix the code, and upload again with the same name (at most three rounds).
+6. **If the app needs a database,** create and attach it in the same project with the person's OK (`POST /v1/projects/<project>/databases`, then `.../databases/db/attach`), then upload again.
+7. Give the person the address and the dashboard link, https://app.dmaap.com.
+
+**A public repository** (for example a Dmaap starter): clone it and deploy the folder in the same way, so the person stays in the chat. Its *Deploy on Dmaap* button (`https://app.dmaap.com/new?repo=...`) is the browser way: offer it only if they prefer that.
+
+## Other ways, when they fit better
+
+- **The Dmaap MCP tools** (`deploy_git`, `deploy_image`, `deploy_template`, `get_logs`, `list_projects` and more) work once the person has logged in through `/mcp`. Use them for what they are good at: repositories, images, templates, logs, variables, domains, scaling. The hosted server at `https://app.dmaap.com/mcp` cannot see local files, so deploy local folders from the chat as above. Don't ask the person to log in to MCP only to deploy a folder.
+- **The `dmaap` command line,** only if the person asks for it or already has it logged in (`dmaap version`, `dmaap whoami`). It uses the same token file. Note: `dmaap up` uploads the whole folder and does not read `.gitignore`, so a `.env` file in the folder is uploaded too.
 
 ## Before deploying a folder
 
 Check these in the project, and fix them with the person's agreement:
 
 - A web app must listen on the port in the `PORT` variable and on `0.0.0.0`, not only on `localhost`.
-- Dmaap detects Node.js (`package.json`: runs `build` if present, then `start`), Python (`requirements.txt`), Go (`go.mod`), static sites (`index.html`), or builds a `Dockerfile` if there is one. Other start commands: a `Procfile` (`web:` / `worker:`), `platform.json`, or `--start "..."`.
-- For Python, set the start command explicitly, e.g. `Procfile`: `web: gunicorn mysite.wsgi` (gunicorn reads `PORT` itself) or run uvicorn from code with `host="0.0.0.0", port=int(os.environ["PORT"])`.
-- `.gitignore` is not read when uploading: a `.env` file in the folder would be uploaded. Move secrets into variables instead (below) and keep `.env` out of the folder.
+- Dmaap detects Node.js (`package.json`: runs `build` if present, then `start`), Python (`requirements.txt`), Go (`go.mod`), static sites (`index.html`), or builds a `Dockerfile` if there is one. Other start commands: a `Procfile` (`web:` / `worker:`) or `platform.json`.
+- For Python, set the start command, e.g. `Procfile`: `web: gunicorn main:app --bind 0.0.0.0:$PORT`, or `web: uvicorn main:app --host 0.0.0.0 --port $PORT`.
+- Values that only work on the person's computer, such as `localhost` database addresses in `.env`, will not work online: say so.
 - Files the app writes are lost on each deploy. Use a database, a bucket or a volume.
-
-## Deploy
-
-```bash
-dmaap up -p <project> -s <service>              # the current folder
-dmaap deploy -p <project> -s <service> --repo https://github.com/owner/repo.git
-dmaap deploy -p <project> -s <service> --image caddy:2.10
-dmaap up -p <project> -s jobs --worker --start "node worker.js"
-dmaap up -p <project> -s report --cron "0 3 * * *" --start "node report.js"
-```
-
-Project names are unique across Dmaap; pick a specific one, not `default`. The command prints the address when the app is live. If the new version fails, the old one stays live.
-
-## Databases, variables, domains
-
-```bash
-dmaap db create -p <project> --kind postgres db      # or mysql, mongodb, valkey
-dmaap db attach -p <project> db -s <service>         # sets DATABASE_URL etc.
-dmaap vars -p <project> -s <service> set KEY=value --sealed
-dmaap redeploy -p <project> -s <service>             # variables apply with the next deploy
-dmaap settings -p <project> -s <service> --pre-deploy "npm run migrate" --health-path /health
-dmaap domains -p <project> -s <service> add www.example.com
-```
 
 ## When a deploy fails
 
-1. `dmaap logs -p <project> -s <service>` (or the MCP tool `get_logs`) and read the end of the build or runtime log.
-2. Common causes: listening on `localhost` or a fixed port; a missing start command; `Function not implemented` / `Operation not permitted` (the app runs in a gVisor sandbox: no Docker-in-Docker, VPN, FUSE or kernel modules); out of memory (512 MB per service on Free, 2 GB on Hobby, 16 GB on Pro).
-3. Fix the code, deploy again, and confirm the address answers.
+1. Read the `diagnosis` of the deploy answer (or the MCP tool `get_logs`): `title`, `explanation`, `steps` and the log lines in `evidence`.
+2. Common causes: listening on `localhost` or a fixed port; a missing start command; no database attached (`DATABASE_URL` missing); out of memory (512 MB per service on Free); `Function not implemented` / `Operation not permitted` (no Docker-in-Docker, VPN, FUSE or kernel modules).
+3. If the cause looks like Dmaap's own, check `GET https://app.dmaap.com/v1/status` before changing code.
+4. Fix the code, upload again with the same name, and confirm the address answers.
 
 ## Ask before
 
