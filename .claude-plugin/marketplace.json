@@ -2,7 +2,7 @@
   "name": "dmaap",
   "owner": {
     "name": "Dmaap (Appzur)",
-    "email": "support@appzur.com"
+    "email": "support@dmaap.com"
   },
   "metadata": {
     "description": "Official Claude Code plugins from Dmaap (dmaap.com), app hosting for web apps, APIs, workers, cron jobs and databases."

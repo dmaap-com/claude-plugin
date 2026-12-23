@@ -55,7 +55,7 @@ The skill in `skills/dmaap-deploy/SKILL.md` follows the [Agent Skills](https://a
 - Documentation: https://app.dmaap.com/docs (as Markdown for AI tools: https://app.dmaap.com/llms.txt)
 - MCP tools: https://app.dmaap.com/docs/mcp
 - Pricing: https://dmaap.com/#pricing
-- Support: support@appzur.com
+- Support: support@dmaap.com
 - Privacy: https://appzur.com/privacy-policy
 
 Dmaap is maintained and run by [Appzur](https://appzur.com). This plugin is MIT licensed.
