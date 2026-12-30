@@ -57,6 +57,7 @@ The skill in `skills/dmaap-deploy/SKILL.md` follows the [Agent Skills](https://a
 - MCP tools: https://app.dmaap.com/docs/mcp
 - Pricing: https://dmaap.com/#pricing
 - Support: support@dmaap.com
-- Privacy: https://appzur.com/privacy-policy
+- Terms: https://dmaap.com/terms/
+- Privacy: https://dmaap.com/privacy/
 
-Dmaap is maintained and run by [Appzur](https://appzur.com). This plugin is MIT licensed.
+Dmaap is run by TwoZero, in New Delhi, India. This plugin is MIT licensed.
